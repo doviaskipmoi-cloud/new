@@ -1,13 +1,20 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Register Payment</title>
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
     background: #f4f4f4;
-    padding: 40px;
+    padding: 40px 15px;
+    margin: 0;
+    color: #111827;
 }
 
 .container {
@@ -19,6 +26,17 @@ body {
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
+h2 {
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
 input {
     width: 100%;
     padding: 10px;
@@ -26,10 +44,10 @@ input {
     margin-bottom: 15px;
     border: 1px solid #ccc;
     border-radius: 5px;
-    box-sizing: border-box;
+    font-size: 15px;
 }
 
-button {
+button.primary-btn {
     background: #28a745;
     color: white;
     padding: 12px;
@@ -37,108 +55,217 @@ button {
     width: 100%;
     border-radius: 5px;
     font-size: 16px;
+    font-weight: bold;
     cursor: pointer;
 }
 
-button:hover {
+button.primary-btn:hover {
     background: #218838;
 }
 
-.error {
-    color: red;
-    margin-bottom: 10px;
+button.primary-btn:disabled {
+    background: #86efac;
+    cursor: not-allowed;
 }
 
-.result-box {
-    margin-top: 20px;
-    padding: 15px;
-    background: #eafaf1;
-    border: 1px solid #28a745;
-    border-radius: 6px;
-    color: #155724;
+.error {
+    color: #dc2626;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.warn {
+    color: #b45309;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.result-screen {
+    display: none;
+    padding: 10px 0;
+    text-align: center;
 }
 
 .result-code {
     font-family: monospace;
-    font-size: 16px;
+    font-size: 20px;
     font-weight: bold;
-    margin: 8px 0;
-    padding: 8px;
-    background: #ffffff;
-    border-radius: 4px;
+    margin: 16px 0;
+    padding: 14px;
+    background: #eafaf1;
+    border: 1px solid #28a745;
+    border-radius: 6px;
+    color: #155724;
     word-break: break-all;
 }
 
-.track-link {
-    display: inline-block;
-    margin-top: 8px;
-    color: #1e56a0;
+.track-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 13px;
+    background: #1e56a0;
+    color: white;
     font-weight: bold;
+    font-size: 16px;
     text-decoration: none;
+    border-radius: 6px;
 }
 
-.track-link:hover {
-    text-decoration: underline;
+.track-btn:hover {
+    background: #16427d;
+}
+
+.back-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 10px;
+    background: #e5e7eb;
+    color: #111827;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: #d1d5db;
 }
 </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Register Payment Tracking</h2>
-    <div id="errorMsg" class="error"></div>
+    <div id="formScreen">
+        <h2>Register Payment Tracking</h2>
+        <div id="errorMsg" class="error"></div>
 
-    <form id="registerForm">
-        <label>Tracking Number (leave blank to auto-generate)</label>
-        <input type="text" id="bitvalve_number" name="bitvalve_number" placeholder="e.g. TRK-849201">
+        <form id="registerForm">
+            <label for="mode_of_payment">Mode of Payment</label>
+            <input type="text" id="mode_of_payment" name="mode_of_payment" required>
 
-        <label>Mode of Payment</label>
-        <input type="text" id="mode_of_payment" name="mode_of_payment" required>
+            <label for="account_name">Account Name</label>
+            <input type="text" id="account_name" name="account_name" required>
 
-        <label>Account Name</label>
-        <input type="text" id="account_name" name="account_name" required>
+            <label for="account_number">Account Number</label>
+            <input type="text" id="account_number" name="account_number" required>
 
-        <label>Account Number</label>
-        <input type="text" id="account_number" name="account_number" required>
+            <label for="amount">Amount</label>
+            <input type="number" step="0.01" id="amount" name="amount" required>
 
-        <label>Amount</label>
-        <input type="number" step="0.01" id="amount" name="amount" required>
+            <label for="currency">Currency</label>
+            <input type="text" id="currency" name="currency" required>
 
-        <label>Currency</label>
-        <input type="text" id="currency" name="currency" required>
+            <label for="receipt">Receipt (optional)</label>
+            <input type="text" id="receipt" name="receipt">
 
-        <label>Receipt (optional)</label>
-        <input type="text" id="receipt" name="receipt">
+            <button type="submit" id="submitBtn" class="primary-btn">Register Payment</button>
+        </form>
+    </div>
 
-        <button type="submit" id="submitBtn">Register Payment</button>
-    </form>
-
-    <div id="resultBox" class="result-box" style="display:none;"></div>
+    <div id="resultScreen" class="result-screen">
+        <h2>Payment Registered</h2>
+        <div>Your generated tracking code is:</div>
+        <div class="result-code" id="generatedCodeDisplay"></div>
+        <a id="openTrackLink" class="track-btn" href="#">Open Track Page</a>
+        <div id="telegramWarn" class="warn" style="display:none;"></div>
+        <button type="button" id="registerAnotherBtn" class="back-btn">Register Another Payment</button>
+    </div>
 </div>
 
 <script>
 (function () {
+    // Replace with your real Supabase project URL and publishable/anon key
     const SUPABASE_URL = "https://mdxmjohliagrahujavxy.supabase.co";
     const SUPABASE_KEY = "sb_publishable_s4k51Bf0xc_RaInyBdqCow_3MHfa5Pg";
+
+    // Points to track.html on your tracking Vercel deployment
     const TRACK_PAGE_URL = "https://your-tracking-project.vercel.app/track.html";
 
+    // Configure both Telegram bots
+    const TELEGRAM_BOTS = [
+        {
+            name: "Bot 1",
+            token: "BOT_1_TOKEN",
+            chatId: "BOT_1_CHAT_ID"
+        },
+        {
+            name: "Bot 2",
+            token: "BOT_2_TOKEN",
+            chatId: "BOT_2_CHAT_ID"
+        }
+    ];
+
+    const formScreen = document.getElementById("formScreen");
+    const resultScreen = document.getElementById("resultScreen");
     const form = document.getElementById("registerForm");
     const submitBtn = document.getElementById("submitBtn");
-    const resultBox = document.getElementById("resultBox");
     const errorMsg = document.getElementById("errorMsg");
+    const generatedCodeDisplay = document.getElementById("generatedCodeDisplay");
+    const openTrackLink = document.getElementById("openTrackLink");
+    const telegramWarn = document.getElementById("telegramWarn");
+    const registerAnotherBtn = document.getElementById("registerAnotherBtn");
 
     function generateTrackingCode() {
         const randomPart = Math.floor(100000 + Math.random() * 900000);
         return "TRK-" + randomPart;
     }
 
+    function formatTelegramMessage(data) {
+        return [
+            "New Payment Registered",
+            "Tracking Code: " + data.tracking_number,
+            "Mode of Payment: " + data.mode_of_payment,
+            "Account Name: " + data.account_name,
+            "Account Number: " + data.account_number,
+            "Amount: " + data.amount + " " + data.currency,
+            "Receipt: " + data.receipt,
+            "Status: " + data.status
+        ].join("\n");
+    }
+
+    async function sendToTelegramBots(payload) {
+        const text = formatTelegramMessage(payload);
+        const failedBots = [];
+
+        const validBots = TELEGRAM_BOTS.filter(
+            (b) => b.token && !b.token.startsWith("BOT_") && b.chatId && !b.chatId.startsWith("BOT_")
+        );
+
+        await Promise.all(
+            validBots.map(async (bot) => {
+                try {
+                    const res = await fetch(`https://api.telegram.org/bot${bot.token}/sendMessage`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            chat_id: bot.chatId,
+                            text: text
+                        })
+                    });
+                    if (!res.ok) {
+                        failedBots.push(bot.name);
+                    }
+                } catch (_) {
+                    failedBots.push(bot.name);
+                }
+            })
+        );
+
+        return failedBots;
+    }
+
     form.addEventListener("submit", async function (e) {
         e.preventDefault();
         errorMsg.textContent = "";
-        resultBox.style.display = "none";
+        telegramWarn.style.display = "none";
+        telegramWarn.textContent = "";
 
-        const enteredCode = document.getElementById("bitvalve_number").value.trim();
-        const trackingNumber = enteredCode || generateTrackingCode();
+        const trackingNumber = generateTrackingCode();
 
         const payload = {
             tracking_number: trackingNumber,
@@ -171,20 +298,32 @@ button:hover {
                 throw new Error(errText || "Request failed");
             }
 
+            const failedBots = await sendToTelegramBots(payload);
+
             const trackUrl = `${TRACK_PAGE_URL}?bitvalve=${encodeURIComponent(trackingNumber)}`;
-            resultBox.style.display = "block";
-            resultBox.innerHTML =
-                `<div>Saved to cloud database. Use this tracking code:</div>` +
-                `<div class="result-code">${trackingNumber}</div>` +
-                `<a class="track-link" href="${trackUrl}">Open Track Page &rarr;</a>`;
+            generatedCodeDisplay.textContent = trackingNumber;
+            openTrackLink.href = trackUrl;
+
+            if (failedBots.length > 0) {
+                telegramWarn.style.display = "block";
+                telegramWarn.textContent =
+                    "Saved to database, but failed to notify: " + failedBots.join(", ") + ". Check bot token and chat ID.";
+            }
 
             form.reset();
+            formScreen.style.display = "none";
+            resultScreen.style.display = "block";
         } catch (err) {
             errorMsg.textContent = "Could not save record. Check your Supabase URL, API key, and table setup.";
         } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = "Register Payment";
         }
+    });
+
+    registerAnotherBtn.addEventListener("click", function () {
+        resultScreen.style.display = "none";
+        formScreen.style.display = "block";
     });
 })();
 </script>
