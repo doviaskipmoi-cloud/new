@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Escrow Receipt</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f2f3f7;
+    margin: 0;
+    padding: 0;
+    color: #111827;
+}
+
+.header {
+    background: white;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.logo h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.menu {
+    font-size: 22px;
+    color: #333;
+}
+
+.track-box {
+    max-width: 400px;
+    margin: 40px auto 20px;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.track-box h3 {
+    margin-top: 0;
+    font-size: 21px;
+    color: #111827;
+}
+
+.track-box input {
+    width: 100%;
+    padding: 13px;
+    margin-top: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+    outline: none;
+}
+
+.track-box input:focus {
+    border-color: #2a67ff;
+}
+
+.track-box button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 14px;
+    border: none;
+    background: #2a67ff;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.track-box button:hover {
+    background: #1854e8;
+}
+
+.error {
+    margin-top: 12px;
+    color: #dc2626;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 500px;
+    margin: 0 auto 40px;
+    padding: 0 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+}
+
+.bv-header {
+    background: #111827;
+    color: white;
+    padding: 22px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.bv-brand {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.bv-brand span {
+    color: #ef233c;
+}
+
+.bv-small {
+    font-size: 11px;
+    color: #8b93a3;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.bv-status {
+    background: #1f2937;
+    border: 1px solid #374151;
+    color: #facc15;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #facc15;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.bv-amount-section {
+    text-align: center;
+    padding: 28px 20px 25px;
+    background: white;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.bv-amount {
+    font-size: 38px;
+    font-weight: 800;
+    color: #111827;
+    margin: 5px 0;
+    letter-spacing: -1px;
+}
+
+.bv-escrow-label {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.bv-details {
+    padding: 8px 20px;
+    background: white;
+}
+
+.bv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 15px;
+}
+
+.bv-row:last-child {
+    border-bottom: none;
+}
+
+.bv-row span {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.bv-row strong {
+    color: #111827;
+    font-size: 13px;
+    text-align: right;
+    word-break: break-word;
+}
+
+.bv-notice {
+    margin: 5px 20px 20px;
+    padding: 14px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 9px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.bv-notice-icon {
+    width: 25px;
+    height: 25px;
+    min-width: 25px;
+    background: #22c55e;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.bv-notice strong {
+    font-size: 13px;
+    color: #166534;
+}
+
+.bv-notice p {
+    margin: 4px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #4b5563;
+}
+
+.bv-actions {
+    padding: 18px 20px;
+    background: #f9fafb;
+    border-top: 1px solid #eeeeee;
+}
+
+.bv-action-title {
+    font-size: 12px;
+    font-weight: bold;
+    color: #374151;
+    margin-bottom: 10px;
+}
+
+.btn-row {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    width: 50%;
+    padding: 13px 10px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    text-align: center;
+    display: block;
+}
+
+.btn-accept {
+    background: #16a34a;
+}
+
+.btn-accept:hover {
+    background: #15803d;
+}
+
+.btn-cancel {
+    background: #dc2626;
+}
+
+.btn-cancel:hover {
+    background: #b91c1c;
+}
+
+.bv-tracking {
+    padding: 17px 20px;
+    text-align: center;
+    background: white;
+    border-top: 1px solid #eeeeee;
+}
+
+.tracking-code {
+    margin-top: 6px;
+    padding: 10px;
+    background: #f3f4f6;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 12px;
+    color: #374151;
+    word-break: break-all;
+}
+
+.footer {
+    text-align: center;
+    font-size: 10px;
+    color: #9ca3af;
+    padding: 14px 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">
+        <h2>
+            <span style="color:rgb(107, 114, 128);">Bit</span><span style="color:rgb(14, 165, 164);">valve</span>
+        </h2>
+    </div>
+    <div class="menu">☰</div>
+</div>
+
+<div class="track-box">
+    <h3>Receive Escrow Payment</h3>
+    <form method="GET" id="lookupForm">
+        <input
+            type="text"
+            id="codeInput"
+            name="bitvalve"
+            placeholder="Enter Payment Code"
+            required
+        >
+        <button type="submit">Receive Payment</button>
+    </form>
+    <div id="errorMsg" class="error"></div>
+</div>
+
+<div class="container" id="receiptContainer" style="display:none;">
+    <div class="card">
+        <div class="bv-header">
+            <div>
+                <div class="bv-brand">Bit<span>valve</span></div>
+                <div class="bv-small">Escrow Receipt</div>
+            </div>
+            <div class="bv-status" id="receiptStatus">
+                <span class="status-dot"></span><span id="statusText">Pending</span>
+            </div>
+        </div>
+
+        <div class="bv-amount-section">
+            <div class="bv-escrow-label">Payment Amount</div>
+            <div class="bv-amount" id="receiptAmount">0.00 USD</div>
+            <div class="bv-escrow-label" id="receiptDate"></div>
+        </div>
+
+        <div class="bv-details">
+            <div class="bv-row">
+                <span>Mode of Payment</span>
+                <strong id="detailMode">-</strong>
+            </div>
+            <div class="bv-row">
+                <span>Account Name</span>
+                <strong id="detailAccountName">-</strong>
+            </div>
+            <div class="bv-row">
+                <span>Account Number</span>
+                <strong id="detailAccountNumber">-</strong>
+            </div>
+            <div class="bv-row">
+                <span>Currency</span>
+                <strong id="detailCurrency">-</strong>
+            </div>
+            <div class="bv-row">
+                <span>Receipt</span>
+                <strong id="detailReceipt">-</strong>
+            </div>
+        </div>
+
+        <div class="bv-notice">
+            <div class="bv-notice-icon">✓</div>
+            <div>
+                <strong>Payment Record Loaded</strong>
+                <p>Details retrieved from your shared cloud database for this tracking reference.</p>
+            </div>
+        </div>
+
+        <div class="bv-actions">
+            <div class="bv-action-title">Update Payment Status</div>
+            <div class="btn-row">
+                <button type="button" class="btn btn-accept" id="acceptStatusBtn">Accept</button>
+                <button type="button" class="btn btn-cancel" id="cancelStatusBtn">Cancel</button>
+            </div>
+        </div>
+
+        <div class="bv-tracking">
+            <div class="bv-small">Tracking Number</div>
+            <div class="tracking-code" id="detailTrackingCode">-</div>
+        </div>
+
+        <div class="footer">Escrow Tracking Reference</div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const SUPABASE_URL = "https://mdxmjohliagrahujavxy.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_s4k51Bf0xc_RaInyBdqCow_3MHfa5Pg";
+
+    const codeInput = document.getElementById("codeInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const receiptContainer = document.getElementById("receiptContainer");
+
+    let currentTrackingCode = null;
+
+    function renderRecord(row) {
+        currentTrackingCode = row.tracking_number;
+
+        document.getElementById("statusText").textContent = row.status || "Pending";
+        document.getElementById("receiptAmount").textContent =
+            `${Number(row.amount).toFixed(2)} ${row.currency}`;
+        document.getElementById("receiptDate").textContent =
+            row.created_at ? new Date(row.created_at).toLocaleString() : "";
+
+        document.getElementById("detailMode").textContent = row.mode_of_payment;
+        document.getElementById("detailAccountName").textContent = row.account_name;
+        document.getElementById("detailAccountNumber").textContent = row.account_number;
+        document.getElementById("detailCurrency").textContent = row.currency;
+        document.getElementById("detailReceipt").textContent = row.receipt || "N/A";
+        document.getElementById("detailTrackingCode").textContent = row.tracking_number;
+
+        receiptContainer.style.display = "block";
+    }
+
+    async function fetchPaymentByCode(code) {
+        errorMsg.textContent = "";
+        receiptContainer.style.display = "none";
+
+        const cleanCode = code.trim();
+        if (!cleanCode) return;
+
+        try {
+            const url = `${SUPABASE_URL}/rest/v1/payments?tracking_number=eq.${encodeURIComponent(cleanCode)}&select=*`;
+            const res = await fetch(url, {
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": `Bearer ${SUPABASE_KEY}`
+                }
+            });
+
+            if (!res.ok) {
+                throw new Error("Lookup request failed");
+            }
+
+            const rows = await res.json();
+            if (!rows || rows.length === 0) {
+                errorMsg.textContent = "No payment record found for that tracking code.";
+                return;
+            }
+
+            renderRecord(rows[0]);
+        } catch (err) {
+            errorMsg.textContent = "Could not load record. Check your Supabase URL, API key, and table permissions.";
+        }
+    }
+
+    async function updateStatus(newStatus) {
+        if (!currentTrackingCode) return;
+        try {
+            const url = `${SUPABASE_URL}/rest/v1/payments?tracking_number=eq.${encodeURIComponent(currentTrackingCode)}`;
+            const res = await fetch(url, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": `Bearer ${SUPABASE_KEY}`,
+                    "Prefer": "return=representation"
+                },
+                body: JSON.stringify({ status: newStatus })
+            });
+
+            if (!res.ok) {
+                throw new Error("Update failed");
+            }
+
+            const updated = await res.json();
+            if (updated && updated[0]) {
+                renderRecord(updated[0]);
+            }
+        } catch (_) {
+            errorMsg.textContent = "Could not update status.";
+        }
+    }
+
+    document.getElementById("acceptStatusBtn").addEventListener("click", function () {
+        updateStatus("Accepted");
+    });
+
+    document.getElementById("cancelStatusBtn").addEventListener("click", function () {
+        updateStatus("Cancelled");
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const initialCode = params.get("bitvalve");
+    if (initialCode) {
+        codeInput.value = initialCode;
+        fetchPaymentByCode(initialCode);
+    }
+})();
+</script>
+
+</body>
+</html>
