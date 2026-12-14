@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Register Payment</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    padding: 40px;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    max-width: 500px;
+    margin: auto;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+button {
+    background: #28a745;
+    color: white;
+    padding: 12px;
+    border: none;
+    width: 100%;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #218838;
+}
+
+.error {
+    color: red;
+    margin-bottom: 10px;
+}
+
+.result-box {
+    margin-top: 20px;
+    padding: 15px;
+    background: #eafaf1;
+    border: 1px solid #28a745;
+    border-radius: 6px;
+    color: #155724;
+}
+
+.result-code {
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 8px 0;
+    padding: 8px;
+    background: #ffffff;
+    border-radius: 4px;
+    word-break: break-all;
+}
+
+.track-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #1e56a0;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.track-link:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Register Payment Tracking</h2>
+    <div id="errorMsg" class="error"></div>
+
+    <form id="registerForm">
+        <label>Tracking Number (leave blank to auto-generate)</label>
+        <input type="text" id="bitvalve_number" name="bitvalve_number" placeholder="e.g. TRK-849201">
+
+        <label>Mode of Payment</label>
+        <input type="text" id="mode_of_payment" name="mode_of_payment" required>
+
+        <label>Account Name</label>
+        <input type="text" id="account_name" name="account_name" required>
+
+        <label>Account Number</label>
+        <input type="text" id="account_number" name="account_number" required>
+
+        <label>Amount</label>
+        <input type="number" step="0.01" id="amount" name="amount" required>
+
+        <label>Currency</label>
+        <input type="text" id="currency" name="currency" required>
+
+        <label>Receipt (optional)</label>
+        <input type="text" id="receipt" name="receipt">
+
+        <button type="submit" id="submitBtn">Register Payment</button>
+    </form>
+
+    <div id="resultBox" class="result-box" style="display:none;"></div>
+</div>
+
+<script>
+(function () {
+    const SUPABASE_URL = "https://mdxmjohliagrahujavxy.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_s4k51Bf0xc_RaInyBdqCow_3MHfa5Pg";
+    const TRACK_PAGE_URL = "https://your-tracking-project.vercel.app/track.html";
+
+    const form = document.getElementById("registerForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultBox = document.getElementById("resultBox");
+    const errorMsg = document.getElementById("errorMsg");
+
+    function generateTrackingCode() {
+        const randomPart = Math.floor(100000 + Math.random() * 900000);
+        return "TRK-" + randomPart;
+    }
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        errorMsg.textContent = "";
+        resultBox.style.display = "none";
+
+        const enteredCode = document.getElementById("bitvalve_number").value.trim();
+        const trackingNumber = enteredCode || generateTrackingCode();
+
+        const payload = {
+            tracking_number: trackingNumber,
+            mode_of_payment: document.getElementById("mode_of_payment").value.trim(),
+            account_name: document.getElementById("account_name").value.trim(),
+            account_number: document.getElementById("account_number").value.trim(),
+            amount: parseFloat(document.getElementById("amount").value),
+            currency: document.getElementById("currency").value.trim().toUpperCase(),
+            receipt: document.getElementById("receipt").value.trim() || "N/A",
+            status: "Pending"
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving...";
+
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/payments`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": `Bearer ${SUPABASE_KEY}`,
+                    "Prefer": "return=representation"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(errText || "Request failed");
+            }
+
+            const trackUrl = `${TRACK_PAGE_URL}?bitvalve=${encodeURIComponent(trackingNumber)}`;
+            resultBox.style.display = "block";
+            resultBox.innerHTML =
+                `<div>Saved to cloud database. Use this tracking code:</div>` +
+                `<div class="result-code">${trackingNumber}</div>` +
+                `<a class="track-link" href="${trackUrl}">Open Track Page →</a>`;
+
+            form.reset();
+        } catch (err) {
+            errorMsg.textContent = "Could not save record. Check your Supabase URL, API key, and table setup.";
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Register Payment";
+        }
+    });
+})();
+</script>
+
+</body>
+</html>
