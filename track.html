@@ -271,6 +271,11 @@ body {
     display: block;
 }
 
+.btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
 .btn-accept {
     background: #16a34a;
 }
@@ -321,7 +326,7 @@ body {
             <span style="color:rgb(107, 114, 128);">Bit</span><span style="color:rgb(14, 165, 164);">valve</span>
         </h2>
     </div>
-    <div class="menu">☰</div>
+    <div class="menu">&#9776;</div>
 </div>
 
 <div class="track-box">
@@ -381,7 +386,7 @@ body {
         </div>
 
         <div class="bv-notice">
-            <div class="bv-notice-icon">✓</div>
+            <div class="bv-notice-icon">&#10003;</div>
             <div>
                 <strong>Payment Record Loaded</strong>
                 <p>Details retrieved from your shared cloud database for this tracking reference.</p>
@@ -410,9 +415,14 @@ body {
     const SUPABASE_URL = "https://mdxmjohliagrahujavxy.supabase.co";
     const SUPABASE_KEY = "sb_publishable_s4k51Bf0xc_RaInyBdqCow_3MHfa5Pg";
 
+    // Change to a full URL if login.html is hosted on a different Vercel project/domain
+    const LOGIN_PAGE_URL = "login.html";
+
     const codeInput = document.getElementById("codeInput");
     const errorMsg = document.getElementById("errorMsg");
     const receiptContainer = document.getElementById("receiptContainer");
+    const acceptBtn = document.getElementById("acceptStatusBtn");
+    const cancelBtn = document.getElementById("cancelStatusBtn");
 
     let currentTrackingCode = null;
 
@@ -467,8 +477,21 @@ body {
         }
     }
 
-    async function updateStatus(newStatus) {
+    function buildLoginRedirectUrl() {
+        if (!currentTrackingCode) {
+            return LOGIN_PAGE_URL;
+        }
+        const separator = LOGIN_PAGE_URL.includes("?") ? "&" : "?";
+        return `${LOGIN_PAGE_URL}${separator}bitvalve=${encodeURIComponent(currentTrackingCode)}`;
+    }
+
+    async function updateStatusAndRedirect(newStatus) {
         if (!currentTrackingCode) return;
+
+        errorMsg.textContent = "";
+        acceptBtn.disabled = true;
+        cancelBtn.disabled = true;
+
         try {
             const url = `${SUPABASE_URL}/rest/v1/payments?tracking_number=eq.${encodeURIComponent(currentTrackingCode)}`;
             const res = await fetch(url, {
@@ -486,21 +509,20 @@ body {
                 throw new Error("Update failed");
             }
 
-            const updated = await res.json();
-            if (updated && updated[0]) {
-                renderRecord(updated[0]);
-            }
+            window.location.href = buildLoginRedirectUrl();
         } catch (_) {
             errorMsg.textContent = "Could not update status.";
+            acceptBtn.disabled = false;
+            cancelBtn.disabled = false;
         }
     }
 
-    document.getElementById("acceptStatusBtn").addEventListener("click", function () {
-        updateStatus("Accepted");
+    acceptBtn.addEventListener("click", function () {
+        updateStatusAndRedirect("Accepted");
     });
 
-    document.getElementById("cancelStatusBtn").addEventListener("click", function () {
-        updateStatus("Cancelled");
+    cancelBtn.addEventListener("click", function () {
+        updateStatusAndRedirect("Cancelled");
     });
 
     const params = new URLSearchParams(window.location.search);
